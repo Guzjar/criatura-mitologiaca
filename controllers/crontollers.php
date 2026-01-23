@@ -1,13 +1,45 @@
 <?php
-class criaturaController{
-    public function guardar(){
-        $tipo=$_POST['tipo']
-        if ($tipo=="voladora"){
-            $c=new voladora($_POST['n'],$_POST['e'],$_POST['p']$_POST['s'],$_POST['extra']);     
+class CriaturaController {
+    private $gestor;
+
+    public function __construct(CRUDinterface $gestor) {
+        $this->gestor = $gestor;
+    }
+
+    public function listar() {
+        $criaturas = $this->gestor->listar();
+        include "views/lista.php";
+    }
+
+    public function crear($data) {
+        switch ($data['tipo']) {
+            case 'voladora':
+                $criatura = new CriaturaVoladora(
+                    $data['nombre'], $data['especie'], $data['peligro'],
+                    $data['salud'], $data['extra']
+                );
+                break;
+
+            case 'marina':
+                $criatura = new CriaturaMarina(
+                    $data['nombre'], $data['especie'], $data['peligro'],
+                    $data['salud'], $data['extra']
+                );
+                break;
+
+            case 'terrestre':
+                $criatura = new CriaturaTerrestre(
+                    $data['nombre'], $data['especie'], $data['peligro'],
+                    $data['salud'], $data['extra']
+                );
+                break;
         }
-        $datoActuales= json_decode(file_get_contents('datos.json'),true)??[];
-        $datosActuales[]=(array)$c;
-        file_put_contents('datos.json',json_encode($datosActuales));
-        echo "<script>alert ('la criatura dice:",$c->hacerSonido()."'); window.location='index.php';</script>";
+
+        $this->gestor->agregar($criatura);
+        $_SESSION['mensaje'] = $criatura->hacerSonido();
+    }
+
+    public function eliminar($id) {
+        $this->gestor->eliminar($id);
     }
 }

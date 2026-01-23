@@ -1,6 +1,10 @@
 <?php
-// autoload.php
 spl_autoload_register(function ($clase) {
-    if (file_exists("models/$clase.php")) require "models/$clase.php";
-    if (file_exists("controllers/$clase.php")) require "controllers/$clase.php";
+    $rutas = ['models', 'controllers'];
+    foreach ($rutas as $ruta) {
+        $archivo = __DIR__ . "/$ruta/$clase.php";
+        if (file_exists($archivo)) {
+            require_once $archivo;
+        }
+    }
 });
